@@ -15,7 +15,8 @@
 --
 -- Check it against: 26 Nov 2026 app -> Ethereum ~$10.91M, Monad ~$9.17M, total ~$20.08M
 --                   13 Sep 2026 app -> total ~$12.10M
---                   price_check_* columns: model price vs real deposit prices (should be ~0%)
+--                   price_check_* columns: model price vs real deposit prices (should be ~0%).
+--                   They are one number for the whole history, repeated on every row.
 
 with share_moves as (            -- every mint (+) and burn (-) of Agua shares, both chains
     select 'ethereum' as chain, evt_block_time as t, evt_tx_hash as tx,
@@ -41,10 +42,11 @@ rate_events as (                 -- every rate change the admin made (Ethereum =
     from reservoir_vaults_ethereum.agua_global_carry_evt_rateupdated
     where contract_address = 0xa98b4a70e17e55045cde4972b95bc2e8cec22a0f
 ),
-rate_points as (                 -- the rate before the first change, then each new rate
-    select (select t0 from inception) as t, (select min_by(old_rate, t) from rate_events) as rate
-    union all
-    select t, new_rate from rate_events
+rate_points as (                 -- the rate that applied before the first change (from the start of time),
+    select timestamp '1970-01-01 00:00:00' as t,   -- then each new rate from the moment it was set.
+           (select min_by(old_rate, t) from rate_events) as rate   -- (fix: this used to start at inception,
+    union all                                                      --  which broke when the first deposit
+    select t, new_rate from rate_events                            --  came after the first rate change)
 ),
 segments as (                    -- r = per-second growth rate (contract stores it x 1e27)
     select t as seg_start,
@@ -60,7 +62,8 @@ days as (
 ),
 day_growth as (                  -- L = log growth since inception, up to each day's snapshot
     select dy.d, dy.snap,
-           sum(s.r * greatest(0, to_unixtime(least(dy.snap, s.seg_end)) - to_unixtime(s.seg_start))) as L,
+           sum(s.r * greatest(0, to_unixtime(least(dy.snap, s.seg_end))
+                                 - to_unixtime(greatest(s.seg_start, (select t0 from inception))))) as L,
            max_by(s.r, s.seg_start) as r_now
     from days dy cross join segments s
     where s.seg_start < dy.snap
@@ -84,7 +87,8 @@ deposits as (                    -- real prices: USDC that entered the vault / s
 ),
 deposit_growth as (
     select dp.t, dp.px_paid,
-           sum(s.r * greatest(0, to_unixtime(least(dp.t, s.seg_end)) - to_unixtime(s.seg_start))) as L
+           sum(s.r * greatest(0, to_unixtime(least(dp.t, s.seg_end))
+                                 - to_unixtime(greatest(s.seg_start, (select t0 from inception))))) as L
     from deposits dp cross join segments s
     where s.seg_start < dp.t
     group by 1, 2
