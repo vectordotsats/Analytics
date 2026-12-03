@@ -397,3 +397,16 @@ WORK LOG
   Rate stability (daily APY): Gauntlet Prime Base 4.1-9.2 | Steakhouse HY ETH 4.8-15.1
     | Syrup 4.6-5.7 | Arkis 8.7-12.0 | DeFi base (30d) 2.9-5.8 | Agua 10.00 flat.
   Bitquery plan expired -> holder count not refreshed.
+
+2026-12-03  DAILY TVL FROM INCEPTION - BUILT AND VALIDATED (dune.com/queries/9169491,
+            projects/reservoir/agua_daily_tvl.sql). Shares (mint-burn, ETH + Monad) x price rebuilt
+            from RateUpdated, anchored to 91 real Ethereum deposits.
+  Inception: first share mint 15 Jun 2026, AFTER the 15%->10% change at 19:01 that day ->
+            the vault has only ever paid 10%. (Bug fixed: v1 applied 15% for the whole history.)
+  Checks:   price model vs 91 deposit prices: median err 2.7e-13, max 3.5e-12 (exact to rounding)
+            3 Dec total $19,863,147 vs app $19.86M
+            26 Nov ETH $10,915,210 vs app-derived $10,913,828; Monad $9,171,040 vs $9,169,880 (+0.013%,
+            ~half a day of interest: our snapshot is end of day, the app reading was mid-day)
+            flow-free days move by ~$5,180 = $19.85M x ln(1.10)/365 -> daily change = pure interest
+  Flow days (net, Nov): 10th -$1.09M, 14th -$398K, 23rd -$271K, 24th +$505K, 30th -$253K
+            -> NOT yet split by who (Reservoir liquidity wallet 0x3063... vs real users). Do that before posting.
