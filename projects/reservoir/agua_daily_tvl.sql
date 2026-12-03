@@ -37,10 +37,15 @@ with share_moves as (            -- every mint (+) and burn (-) of Agua shares, 
 ),
 inception as (select min(t) as t0 from share_moves),
 
-rate_events as (                 -- every rate change the admin made (Ethereum = source of truth)
-    select evt_block_time as t, cast(oldRate as double) as old_rate, cast(newRate as double) as new_rate
-    from reservoir_vaults_ethereum.agua_global_carry_evt_rateupdated
+rate_events as (                 -- every RateUpdated(oldRate, newRate, timestamp) the admin emitted.
+    -- Read from raw logs, so it works on any Dune account (no dependency on Reservoir's decoded tables).
+    -- topic0 = keccak of the event signature; data = 3 words: oldRate | newRate | timestamp
+    select block_time as t,
+           cast(bytearray_to_uint256(bytearray_substring(data,  1, 32)) as double) as old_rate,
+           cast(bytearray_to_uint256(bytearray_substring(data, 33, 32)) as double) as new_rate
+    from ethereum.logs
     where contract_address = 0xa98b4a70e17e55045cde4972b95bc2e8cec22a0f
+      and topic0 = 0xa387c3601f61e88a17e341cfebf7ab826a8cd4544cd72b2dc0cf12988e77754b
 ),
 rate_points as (                 -- the rate that applied before the first change (from the start of time),
     select timestamp '1970-01-01 00:00:00' as t,   -- then each new rate from the moment it was set.
@@ -112,7 +117,7 @@ supply as (                      -- shares outstanding at each day's snapshot
 
 select g.d                                              as day,
        b.p0 * exp(g.L)                                  as share_price,
-       exp(g.r_now * 31536000) - 1                      as apy,
+       (power(1 + g.r_now, 31536000) - 1) * 100         as apy_pct,   -- per-second compounding, as the contract does
        s.shares_eth   * b.p0 * exp(g.L)                 as tvl_ethereum,
        s.shares_monad * b.p0 * exp(g.L)                 as tvl_monad,
        (s.shares_eth + s.shares_monad) * b.p0 * exp(g.L) as tvl_total,
