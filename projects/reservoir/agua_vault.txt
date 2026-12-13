@@ -410,3 +410,25 @@ WORK LOG
             flow-free days move by ~$5,180 = $19.85M x ln(1.10)/365 -> daily change = pure interest
   Flow days (net, Nov): 10th -$1.09M, 14th -$398K, 23rd -$271K, 24th +$505K, 30th -$253K
             -> NOT yet split by who (Reservoir liquidity wallet 0x3063... vs real users). Do that before posting.
+
+2026-12-13  ALPHA AGUA - why depositors pick other vaults (Claude doc "ALPHA AGUA",
+            https://claude.ai/artifact/PCKR7woBsiBfVBJxku5cTn; SQL in projects/reservoir/alpha_agua/)
+  Peer set = protocol-run USDC vaults (curator vaults excluded: Morpho/Coinbase distribution).
+  Activity, last 20 deposits (Herd, 13 Dec):
+    Fluid Lite USD   1.8 days, 19 wallets, half <= $1,345   (884 holders, $36.7M, 7.1-8.5%)
+    3Jane USD3       2.4 days, ~16 wallets                   (700-1,131 holders, $111M, 6.4-6.9%)
+    Gauntlet USD Alpha (Base) 1.7 days, one relayer mints for KAST users (8,020 holders)
+    Agua (ETH)       44 days, 7 wallets + Reservoir LW (65% of $8.58M)
+    Arkis USDC       195 days, ~8 wallets
+  AGUA DEPOSITORS (12 Oct - 25 Nov): LW 0x3063 $5.61M (now 0 shares; 18.26M shares minted and
+    burned since July), 0x81A4 $1.42M (still ~$0.92M), 0x4768 $525K -> straight into Morpho
+    bundler (BlueBundlesV1 0x38B0...e6AD) = looping; also 15.23% of Curvance caguaUSDCgc,
+    0x844a (smart wallet, wsrUSD/siUSD) $500K -> out after 9 days, 0x825F $475K, 0xAc9C $50K.
+  INSTANT LIQUIDITY 13 Dec: ETH vault 610.62 USDC, Monad 1.24 USDC; 48,215 shares in 5-day queue.
+  MONAD USDC = 0x754704bc059f8c67012fed69bc8a327a5aafb603
+  TWIN: Fluid Lite USD = same design (USDC -> sUSDe/syrupUSDC/sUSDai loops on Aave+Fluid,
+    3 chains, LZ OFT, fixed base rate + reserve buffer, documented). Had its own crunch 6-9 Dec
+    ($0.01 instant on $29.5M), CEO explained 8 Dec, topped up to $7.67M by 10 Dec.
+  USD3: $61.51M of $111.16M in Pendle, $16.2M on Morpho -> composability is the distribution.
+  Waterline Reservoir USDC: 1,236 holders at 6.40% incl +2.08% DAM rewards.
+  NEXT: run 01-03 on Dune; check who supplies USDC in Agua collateral markets (circularity).

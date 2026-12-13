@@ -16,7 +16,7 @@
 with usdc as (  -- canonical USDC per chain (Circle's contracts; an identity, not a data choice)
   select 'ethereum' as chain, 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 as token
   union all select 'base', 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
-  union all select 'monad', contract_address from tokens.erc20 where blockchain = 'monad' and symbol = 'USDC'
+  union all select 'monad', 0x754704bc059f8c67012fed69bc8a327a5aafb603   -- the USDC Agua's Monad vault holds
 ),
 
 dep_logs as (
